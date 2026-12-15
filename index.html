@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A browser-based library management system demonstrating linked lists, queues, and stacks." />
+  <title>Library Desk — Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Library Desk home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M5.5 7.8c0-1.1.9-2 2-2h7.1c1.3 0 2.5.5 3.4 1.4l.1.1.1-.1c.9-.9 2.1-1.4 3.4-1.4h.9c1.1 0 2 .9 2 2v16.4c0 .7-.7 1.2-1.3.9-1.4-.7-3-1-4.6-.7l-.5.1-.5-.1c-1.6-.3-3.2 0-4.6.7-.7.3-1.3-.2-1.3-.9V7.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 7.3v17M9 10.2h4M9 13.8h4M20 10.2h2M20 13.8h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Library Desk</strong><small>Management system</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="local-status"><span class="status-dot"></span> Saved in this browser</span>
+        <span class="course-tag">DATA STRUCTURES LAB</span>
+      </div>
+    </header>
+
+    <main id="top" class="page-content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">LIBRARY OVERVIEW</p>
+          <h1>Good day. <span>Here's your library.</span></h1>
+          <p class="welcome-subtitle">Manage your collection, keep borrowing organized, and track the waiting list.</p>
+        </div>
+        <div class="date-chip" id="todayLabel">Library workspace</div>
+      </section>
+
+      <section class="stats-grid" aria-label="Library statistics">
+        <article class="stat-card stat-indigo">
+          <div class="stat-top"><span class="stat-label">Book titles</span><span class="stat-icon">▤</span></div>
+          <div class="stat-value" id="statTitles">0</div>
+          <div class="stat-foot">Unique records in the catalog</div>
+        </article>
+        <article class="stat-card stat-teal">
+          <div class="stat-top"><span class="stat-label">Available copies</span><span class="stat-icon">⌑</span></div>
+          <div class="stat-value" id="statAvailable">0</div>
+          <div class="stat-foot">Ready to be borrowed</div>
+        </article>
+        <article class="stat-card stat-amber">
+          <div class="stat-top"><span class="stat-label">Active loans</span><span class="stat-icon">↗</span></div>
+          <div class="stat-value" id="statLoans">0</div>
+          <div class="stat-foot">Currently with students</div>
+        </article>
+        <article class="stat-card stat-rose">
+          <div class="stat-top"><span class="stat-label">Waiting requests</span><span class="stat-icon">☷</span></div>
+          <div class="stat-value" id="statWaiting">0</div>
+          <div class="stat-foot">Students waiting for a copy</div>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <div class="primary-column">
+          <article class="panel catalog-panel">
+            <div class="panel-heading catalog-heading">
+              <div>
+                <p class="eyebrow">COLLECTION</p>
+                <h2>Book catalog</h2>
+                <p class="panel-subtitle">Your books are stored as nodes in a singly linked list.</p>
+              </div>
+              <span class="structure-pill"><span class="structure-dot"></span> LINKED LIST</span>
+            </div>
+
+            <div class="catalog-toolbar">
+              <label class="search-box" for="searchInput">
+                <span aria-hidden="true">⌕</span>
+                <input id="searchInput" type="search" placeholder="Search title, author, or book ID..." autocomplete="off" />
+                <kbd>SEARCH</kbd>
+              </label>
+              <label class="sort-control" for="sortSelect"><span>Sort by</span>
+                <select id="sortSelect">
+                  <option value="id">Book ID</option>
+                  <option value="title">Title</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="table-wrap">
+              <table class="book-table">
+                <thead>
+                  <tr><th>BOOK</th><th>BOOK ID</th><th>AVAILABLE</th><th>WAITLIST</th><th class="actions-head">ACTION</th></tr>
+                </thead>
+                <tbody id="bookTableBody">
+                  <tr><td colspan="5" class="empty-cell">Your book catalog is empty. Add your first book using the form.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="catalogCount">Showing 0 books</span><span>Search uses linear traversal</span></div>
+          </article>
+
+          <article class="panel loans-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CIRCULATION</p>
+                <h2>Active loans</h2>
+                <p class="panel-subtitle">Return books here. The next waiting student gets priority.</p>
+              </div>
+              <span class="count-pill" id="loanCountPill">0 active</span>
+            </div>
+            <div id="loansList" class="loans-list">
+              <div class="empty-state"><span class="empty-illustration">↗</span><strong>No active loans</strong><span>Issued books will appear here.</span></div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="secondary-column">
+          <article class="panel form-panel">
+            <div class="panel-heading compact-heading">
+              <div><p class="eyebrow">CATALOG TOOLS</p><h2>Add a book</h2></div>
+              <span class="heading-icon purple-icon">＋</span>
+            </div>
+            <form id="addBookForm" class="form-stack">
+              <div class="field-row">
+                <label class="field-label" for="bookId">Book ID</label>
+                <input id="bookId" name="bookId" type="text" placeholder="e.g. BK-101" maxlength="20" required />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="bookTitle">Book title</label>
+                <input id="bookTitle" name="bookTitle" type="text" placeholder="Enter book title" maxlength="80" required />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="bookAuthor">Author</label>
+                <input id="bookAuthor" name="bookAuthor" type="text" placeholder="Enter author name" maxlength="60" required />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="bookQuantity">Available copies</label>
+                <input id="bookQuantity" name="bookQuantity" type="number" min="0" max="999" value="1" required />
+              </div>
+              <button class="btn btn-primary btn-full" type="submit"><span>＋</span> Add to catalog</button>
+            </form>
+          </article>
+
+          <article class="panel form-panel issue-panel">
+            <div class="panel-heading compact-heading">
+              <div><p class="eyebrow">BORROWING DESK</p><h2>Issue a book</h2></div>
+              <span class="heading-icon teal-icon">↗</span>
+            </div>
+            <form id="issueBookForm" class="form-stack">
+              <div class="field-row">
+                <label class="field-label" for="studentName">Student name</label>
+                <input id="studentName" name="studentName" type="text" placeholder="Enter student name" maxlength="60" required />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="issueBookSelect">Select book</label>
+                <select id="issueBookSelect" name="issueBookSelect" required><option value="">Add a book first</option></select>
+              </div>
+              <button class="btn btn-dark btn-full" id="issueButton" type="submit"><span>↗</span> Issue / join waiting list</button>
+              <p class="helper-note">No copies available? The student is automatically added to that book's FIFO queue.</p>
+            </form>
+          </article>
+
+          <article class="panel waitlist-panel">
+            <div class="panel-heading compact-heading">
+              <div><p class="eyebrow">FIRST IN, FIRST OUT</p><h2>Waiting queue</h2></div>
+              <span class="structure-pill queue-pill">QUEUE</span>
+            </div>
+            <label class="field-label" for="waitlistBookSelect">Choose a book</label>
+            <select id="waitlistBookSelect" class="standalone-select"><option value="">Select a book</option></select>
+            <div id="waitlistView" class="queue-view"><span class="queue-empty">Select a book to view its waiting students.</span></div>
+          </article>
+
+          <article class="panel undo-panel">
+            <div class="undo-header">
+              <div><p class="eyebrow">LAST-IN, FIRST-OUT</p><h2>Action history</h2></div>
+              <span class="structure-pill stack-pill">STACK</span>
+            </div>
+            <p class="panel-subtitle">Undo uses a stack of saved states. The most recent change is removed first.</p>
+            <div id="historyList" class="history-list"><span class="history-empty">No changes yet.</span></div>
+            <button class="btn btn-outline btn-full" id="undoButton" type="button" disabled>↶ Undo latest change</button>
+          </article>
+        </aside>
+      </section>
+
+      <footer class="footer-note">
+        <div><span class="footer-mark">LD</span><span><strong>Library Desk</strong><small>Data Structures Lab Project</small></span></div>
+        <p>Linked List · Queue · Stack · Linear Search · Sorting</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
